@@ -35,7 +35,16 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t banking-api:local .
+      - uses: docker/setup-buildx-action@v3
+      - name: Construction de l'image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: banking-api:local
+          # Sans cache, chaque build retélécharge tout et Maven Central finit par répondre 429.
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
       - name: Scan de vulnérabilités
         run: >
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/aquasecurity/trivy:latest
