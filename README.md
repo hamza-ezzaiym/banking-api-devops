@@ -1,6 +1,6 @@
 # API bancaire : du code au déploiement
 
-API de comptes et de virements en Java 21 / Spring Boot, avec toute la chaîne DevOps autour :
+API de comptes et de virements en Java 21 / Spring Boot 4, avec toute la chaîne DevOps autour :
 tests sur une vraie base, image Docker, CI/CD, Kubernetes, Ansible et supervision.
 
 ```mermaid
