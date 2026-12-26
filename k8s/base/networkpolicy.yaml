@@ -3,6 +3,8 @@ kind: NetworkPolicy
 metadata:
   name: banking-api
 spec:
+  podSelector:  # sans lui, la règle s'appliquerait à tous les pods du namespace, MySQL compris
+    matchLabels: { app.kubernetes.io/name: banking-api }
   policyTypes: [Ingress]
   ingress:
     - ports: [{ port: http }]
