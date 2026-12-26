@@ -5,5 +5,7 @@ rule_files: [alerts.yml]
 scrape_configs:
   - job_name: banking-api
     metrics_path: /actuator/prometheus
+    # Spring Boot 4 répond 406 à la négociation de format par défaut de Prometheus 3.
+    scrape_protocols: [PrometheusText0.0.4]
     static_configs:
       - targets: ["api:8081"]
