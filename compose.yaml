@@ -1,0 +1,49 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: bank
+      MYSQL_USER: bank
+      MYSQL_PASSWORD: ${DB_PASSWORD:?copier .env.example vers .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+    volumes: [mysql_data:/var/lib/mysql]
+    healthcheck:
+      # -h 127.0.0.1 : ignore le serveur temporaire de l'initialisation, qui n'écoute pas en TCP
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ubank -p$$MYSQL_PASSWORD"]
+      interval: 5s
+      retries: 30
+
+  api:
+    build: .
+    image: ${API_IMAGE:-banking-api:local}
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/bank
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      API_USER: ${API_USER:?}
+      API_PASSWORD: ${API_PASSWORD:?}
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      mysql: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/actuator/health/readiness"]
+      interval: 5s
+      retries: 30
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?}
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:3000:3000"]
+
+volumes:
+  mysql_data:

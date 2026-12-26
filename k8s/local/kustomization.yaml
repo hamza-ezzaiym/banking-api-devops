@@ -1,0 +1,14 @@
+# Environnement jetable (kind) : base MySQL sans stockage persistant et secrets de test.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: banking
+resources: [namespace.yaml, mysql.yaml, ../base]
+images:
+  - { name: banking-api, newTag: local }
+secretGenerator:
+  - name: banking-api
+    literals:
+      - DB_URL=jdbc:mysql://mysql:3306/bank
+      - DB_PASSWORD=local-only
+      - API_USER=demo
+      - API_PASSWORD=local-only

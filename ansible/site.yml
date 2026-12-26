@@ -1,0 +1,7 @@
+---
+- name: Déployer l'API bancaire sur un serveur Ubuntu
+  hosts: banking
+  become: true
+  roles:
+    - docker
+    - banking

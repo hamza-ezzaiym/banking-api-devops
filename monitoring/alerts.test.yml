@@ -1,0 +1,23 @@
+# promtool test rules monitoring/alerts.test.yml
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'up{job="banking-api"}'
+        values: "1 0 0 0"
+      - series: 'http_server_requests_seconds_count{status="200"}'
+        values: "0+90x20"
+      - series: 'http_server_requests_seconds_count{status="500"}'
+        values: "0+10x20"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ApiDown
+        exp_alerts:
+          - exp_labels: { severity: critical, job: banking-api }
+            exp_annotations: { summary: "L'API bancaire ne répond plus" }
+      - eval_time: 15m
+        alertname: HighErrorRate
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations: { summary: "Plus de 5 % de réponses 5xx" }

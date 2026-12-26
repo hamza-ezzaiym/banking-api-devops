@@ -1,0 +1,27 @@
+groups:
+  - name: banking-api
+    rules:
+      - alert: ApiDown
+        expr: up{job="banking-api"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: "L'API bancaire ne répond plus" }
+      - alert: HighErrorRate
+        expr: >
+          sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+          / sum(rate(http_server_requests_seconds_count[5m])) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations: { summary: "Plus de 5 % de réponses 5xx" }
+      - alert: SlowRequests
+        expr: >
+          histogram_quantile(0.95, sum by (le)
+          (rate(http_server_requests_seconds_bucket{uri=~"/api/.*"}[5m]))) > 0.5
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Latence p95 supérieure à 500 ms" }
+      - alert: ConnectionPoolExhausted
+        expr: hikaricp_connections_pending > 0
+        for: 2m
+        labels: { severity: warning }
+        annotations: { summary: "Des requêtes attendent une connexion MySQL" }

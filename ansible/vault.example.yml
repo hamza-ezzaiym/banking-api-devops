@@ -1,0 +1,7 @@
+---
+# Copier vers vault.yml, remplir, chiffrer (ansible-vault encrypt vault.yml),
+# puis passer le fichier au playbook avec -e @vault.yml
+banking_db_password: "a-remplacer"
+banking_mysql_root_password: "a-remplacer"
+banking_api_user: "demo"
+banking_api_password: "a-remplacer"

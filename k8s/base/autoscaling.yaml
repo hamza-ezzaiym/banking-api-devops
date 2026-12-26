@@ -1,0 +1,21 @@
+# Le nombre de réplicas appartient au HPA : il n'est pas fixé dans le Deployment.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: banking-api
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: banking-api }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 70 }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: banking-api
+spec:
+  minAvailable: 1

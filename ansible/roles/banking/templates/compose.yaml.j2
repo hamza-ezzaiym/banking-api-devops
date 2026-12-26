@@ -1,0 +1,32 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: bank
+      MYSQL_USER: bank
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes: [mysql_data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ubank -p$$MYSQL_PASSWORD"]
+      interval: 5s
+      retries: 30
+  api:
+    image: {{ banking_image }}
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/bank
+      DB_PASSWORD: ${DB_PASSWORD}
+      API_USER: ${API_USER}
+      API_PASSWORD: ${API_PASSWORD}
+    # Local uniquement : placer un reverse proxy TLS devant.
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      mysql: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/actuator/health/readiness"]
+      interval: 5s
+      retries: 30
+volumes:
+  mysql_data:

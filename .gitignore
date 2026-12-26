@@ -1,0 +1,6 @@
+target/
+.env
+.idea/
+.vscode/
+ansible/inventory.ini
+ansible/vault.yml

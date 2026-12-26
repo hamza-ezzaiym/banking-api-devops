@@ -1,0 +1,32 @@
+---
+- name: Vérifier que l'image à déployer est indiquée
+  ansible.builtin.assert:
+    that: banking_image is defined
+    fail_msg: "Ajouter -e banking_image=registre/banking-api-devops:tag"
+
+- name: Créer le dossier de l'application
+  ansible.builtin.file:
+    path: /opt/banking
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Écrire la configuration
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "/opt/banking/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0600"
+  loop:
+    - { src: compose.yaml.j2, dest: compose.yaml }
+    - { src: env.j2, dest: .env }
+  no_log: true  # .env contient les mots de passe
+
+- name: Démarrer ou mettre à jour les conteneurs
+  ansible.builtin.command:
+    cmd: docker compose up -d --wait --wait-timeout 180
+    chdir: /opt/banking
+  register: banking_up
+  changed_when: "'Started' in banking_up.stderr or 'Recreated' in banking_up.stderr"
